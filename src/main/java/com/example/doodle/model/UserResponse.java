@@ -1,4 +1,4 @@
-package com.example.doodle.api.dto;
+package com.example.doodle.model;
 
 import java.util.UUID;
 

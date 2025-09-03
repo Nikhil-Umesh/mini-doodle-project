@@ -1,4 +1,4 @@
-package com.example.doodle.api.dto;
+package com.example.doodle.model;
 
 import jakarta.validation.constraints.*;
 import java.util.List;
@@ -9,5 +9,5 @@ public record CreateMeetingRequest(
         @NotNull UUID slotId,
         @NotBlank String title,
         String description,
-        @NotNull @Size(min = 1) List<@Email String> participants
+        @NotNull @Size(min = 2) List<@Email String> participants
 ) {}

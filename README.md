@@ -17,7 +17,6 @@ A meeting scheduler with:
 - **No overlap**: Slots within the same calendar cannot overlap. Both create/update enforce overlap checks.
 - **Booking**: Atomic JPQL update `markBusyIfFree(slotId)` ensures only one booking wins (FREE→BUSY). See `MeetingService`.
 - **Indexes**: On `(calendar_id, start_time, end_time)` for range queries.
-- **Observability**: Actuator `/actuator/*`, Prometheus `/actuator/prometheus`. OpenAPI at `/swagger-ui.html`.
 
 ## Endpoints (high level)
 
@@ -120,19 +119,6 @@ mvn -DskipTests package
 java -jar target/mini-doodle-0.0.1-SNAPSHOT.jar
 ```
 
-## Monitoring (Prometheus + Grafana)
-
-`docker-compose.yml` includes Prometheus and Grafana.
-
-- Prometheus UI: http://localhost:9090 (scrapes `/actuator/prometheus` from the app)
-- Grafana UI: http://localhost:3000 (admin / admin123)
-  - Datasource auto-provisioned as **Prometheus**.
-  - Create a dashboard and plot:
-    - `rate(doodle_meetings_scheduled_total[1m])`
-    - `rate(doodle_booking_conflicts_total[1m])`
-    - `rate(doodle_slots_created_total[1m])`
-    - `histogram_quantile(0.95, sum(rate(doodle_schedule_timer_seconds_bucket[5m])) by (le))`
-
 ### Run
 ```bash
 docker compose up --build
@@ -153,3 +139,8 @@ mvn -U -Dtest=PostgresBookingIT test
 # or all tests
 mvn -U clean test
 ```
+
+## Future Scope
+1. Make the APIs secure by adding Jwt token authorizers.
+2. Provide functionality to mark out of office and decline all meetings.
+3. Block holidays and prevent booking meetings.

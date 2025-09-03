@@ -1,7 +1,8 @@
 package com.example.doodle.api;
 
-import com.example.doodle.api.dto.*;
 import com.example.doodle.domain.Meeting;
+import com.example.doodle.model.CreateMeetingRequest;
+import com.example.doodle.model.MeetingResponse;
 import com.example.doodle.service.MeetingService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -13,14 +14,26 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Meeting endpoints for scheduling and listing.
+ * REST controller for managing meetings.
+ * Provides endpoints for scheduling and listing meetings.
  */
 @RestController
 public class MeetingController {
     private final MeetingService meetings;
+
+    /**
+     * Constructs a new MeetingController with the specified MeetingService.
+     *
+     * @param meetings the service used to manage and retrieve meeting data
+     */
     public MeetingController(MeetingService meetings) { this.meetings = meetings; }
 
-    /** Schedule a meeting on a FREE slot using atomic reservation. */
+    /**
+     * Schedules a new meeting on a free slot using atomic reservation.
+     *
+     * @param req the request payload containing the details of the meeting to be scheduled
+     * @return a MeetingResponse containing the details of the scheduled meeting
+     */
     @PostMapping("/meetings")
     public MeetingResponse create(@RequestBody @Validated CreateMeetingRequest req){
         Meeting m = meetings.schedule(req.slotId(), req.title(), req.description(), req.participants());
@@ -30,7 +43,16 @@ public class MeetingController {
                 m.getSlot().getStart(), m.getSlot().getEnd(), m.getTitle(), m.getDescription(), emails);
     }
 
-    /** List meetings for a calendar in a window. */
+    /**
+     * Retrieves a paginated list of meetings for a specific calendar within a given time window.
+     *
+     * @param calendarId the unique identifier of the calendar
+     * @param from the start of the time window to retrieve meetings for
+     * @param to the end of the time window to retrieve meetings for
+     * @param page the page number to retrieve (default is 0)
+     * @param size the number of items per page (default is 50)
+     * @return a paginated list of MeetingResponse objects containing meeting details
+     */
     @GetMapping("/calendars/{calendarId}/meetings")
     public Page<MeetingResponse> list(@PathVariable UUID calendarId,
                                       @RequestParam OffsetDateTime from,
